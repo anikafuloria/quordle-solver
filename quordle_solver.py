@@ -7,6 +7,13 @@ import csv
 import random
 
 try:
+    import tkinter as tk
+    from tkinter import ttk, messagebox
+    TKINTER_AVAILABLE = True
+except ImportError:
+    TKINTER_AVAILABLE = False
+
+try:
     import requests
     REQUESTS_AVAILABLE = True
 except ImportError:
@@ -21,6 +28,304 @@ except ImportError:
 # Load .env file if dotenv is available
 if DOTENV_AVAILABLE:
     load_dotenv()
+
+
+class QuordleGUI:
+    """GUI visualizer for Quordle game."""
+    
+    def __init__(self, words):
+        """
+        Initialize the Quordle GUI.
+        
+        Args:
+            words: List of 4 words to guess
+        """
+        if not TKINTER_AVAILABLE:
+            raise RuntimeError("tkinter is not available. Cannot create GUI.")
+        
+        self.words = [w.upper() for w in words]
+        self.solved = [False, False, False, False]
+        self.guesses = []
+        self.max_guesses = 9
+        self.current_guess = ""
+        
+        # Letter states across all games: 'green', 'yellow', 'gray', or None (not guessed)
+        self.letter_states = {chr(c): None for c in range(ord('A'), ord('Z') + 1)}
+        
+        # Create main window
+        self.root = tk.Tk()
+        self.root.title("Quordle")
+        self.root.geometry("800x900")
+        self.root.configure(bg='#121213')
+        
+        # Create main container
+        main_frame = tk.Frame(self.root, bg='#121213')
+        main_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+        
+        # Create 2x2 grid for the 4 word games
+        games_frame = tk.Frame(main_frame, bg='#121213')
+        games_frame.pack(fill=tk.BOTH, expand=True)
+        
+        # Create 4 game grids in a 2x2 layout
+        self.grids = []
+        for idx in range(4):
+            row = idx // 2
+            col = idx % 2
+            grid_frame = self._create_grid(games_frame, idx)
+            grid_frame.grid(row=row, column=col, padx=5, pady=5)
+            self.grids.append(grid_frame)
+        
+        # Input area
+        input_frame = tk.Frame(main_frame, bg='#121213')
+        input_frame.pack(pady=10)
+        
+        input_label = tk.Label(input_frame, text="Enter your guess:", 
+                              bg='#121213', fg='white', font=('Arial', 12))
+        input_label.pack()
+        
+        input_container = tk.Frame(input_frame, bg='#121213')
+        input_container.pack(pady=5)
+        
+        self.input_boxes = []
+        for i in range(5):
+            box = tk.Label(input_container, text="", width=3, height=2,
+                          bg='#3a3a3c', fg='white', font=('Arial', 16, 'bold'),
+                          relief=tk.RAISED, borderwidth=2)
+            box.pack(side=tk.LEFT, padx=2)
+            self.input_boxes.append(box)
+        
+        # Submit button
+        submit_btn = tk.Button(input_frame, text="Submit Guess", 
+                              command=self.submit_guess,
+                              bg='#538d4e', fg='white', font=('Arial', 12, 'bold'),
+                              padx=20, pady=5)
+        submit_btn.pack(pady=5)
+        
+        # Status label
+        self.status_label = tk.Label(main_frame, text=f"Guesses remaining: {self.max_guesses}",
+                                     bg='#121213', fg='white', font=('Arial', 12))
+        self.status_label.pack(pady=5)
+        
+        # Keyboard
+        self._create_keyboard(main_frame)
+        
+        # Bind keyboard events
+        self.root.bind('<Key>', self.on_key_press)
+        self.root.focus_set()
+        
+        # Update display
+        self.update_input_display()
+    
+    def _create_grid(self, parent, word_idx):
+        """Create a single word grid."""
+        grid_frame = tk.Frame(parent, bg='#121213', relief=tk.RAISED, borderwidth=2)
+        
+        # Word label (hidden, will show when solved)
+        word_label = tk.Label(grid_frame, text="", bg='#121213', fg='white',
+                              font=('Arial', 10))
+        word_label.pack()
+        
+        # Grid of 9 rows x 5 columns
+        grid_cells = []
+        for row in range(9):
+            row_frame = tk.Frame(grid_frame, bg='#121213')
+            row_frame.pack()
+            row_cells = []
+            for col in range(5):
+                cell = tk.Label(row_frame, text="", width=3, height=2,
+                               bg='#3a3a3c', fg='white', font=('Arial', 16, 'bold'),
+                               relief=tk.RAISED, borderwidth=1)
+                cell.pack(side=tk.LEFT, padx=1, pady=1)
+                row_cells.append(cell)
+            grid_cells.append(row_cells)
+        
+        grid_frame.grid_cells = grid_cells
+        grid_frame.word_label = word_label
+        return grid_frame
+    
+    def _create_keyboard(self, parent):
+        """Create the QWERTY keyboard."""
+        keyboard_frame = tk.Frame(parent, bg='#121213')
+        keyboard_frame.pack(pady=10)
+        
+        # QWERTY layout
+        keyboard_rows = [
+            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+            ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+        ]
+        
+        self.keyboard_buttons = {}
+        
+        for row_keys in keyboard_rows:
+            row_frame = tk.Frame(keyboard_frame, bg='#121213')
+            row_frame.pack(pady=2)
+            for key in row_keys:
+                btn = tk.Button(row_frame, text=key, width=3, height=2,
+                               font=('Arial', 10, 'bold'),
+                               command=lambda k=key: self.add_letter(k),
+                               relief=tk.RAISED, borderwidth=1)
+                btn.pack(side=tk.LEFT, padx=1)
+                self.keyboard_buttons[key] = btn
+        
+        # Backspace and Enter buttons
+        control_frame = tk.Frame(keyboard_frame, bg='#121213')
+        control_frame.pack(pady=5)
+        
+        backspace_btn = tk.Button(control_frame, text="⌫", width=6, height=2,
+                                 command=self.backspace,
+                                 font=('Arial', 12), bg='#818384', fg='white')
+        backspace_btn.pack(side=tk.LEFT, padx=5)
+        
+        enter_btn = tk.Button(control_frame, text="ENTER", width=8, height=2,
+                             command=self.submit_guess,
+                             font=('Arial', 10, 'bold'), bg='#538d4e', fg='white')
+        enter_btn.pack(side=tk.LEFT, padx=5)
+    
+    def _get_color(self, state):
+        """Get color for a letter state."""
+        if state == 0:  # Green - correct position
+            return '#538d4e'
+        elif state == 1:  # Yellow - wrong position
+            return '#b59f3b'
+        else:  # Gray - not in word
+            return '#3a3a3c'
+    
+    def _update_letter_state(self, letter, state):
+        """Update the state of a letter across all games."""
+        letter = letter.upper()
+        if letter not in self.letter_states:
+            return
+        
+        current = self.letter_states[letter]
+        
+        # Priority: green > yellow > gray > None
+        if current is None:
+            self.letter_states[letter] = state
+        elif current == 'gray' and state in ['yellow', 'green']:
+            self.letter_states[letter] = state
+        elif current == 'yellow' and state == 'green':
+            self.letter_states[letter] = state
+    
+    def _update_keyboard(self):
+        """Update keyboard button colors based on letter states."""
+        for letter, btn in self.keyboard_buttons.items():
+            state = self.letter_states.get(letter)
+            if state == 'green':
+                btn.config(bg='#538d4e', fg='white')
+            elif state == 'yellow':
+                btn.config(bg='#b59f3b', fg='white')
+            elif state == 'gray':
+                btn.config(bg='#3a3a3c', fg='white')
+            else:
+                btn.config(bg='#818384', fg='white')
+    
+    def add_letter(self, letter):
+        """Add a letter to the current guess."""
+        if len(self.current_guess) < 5:
+            self.current_guess += letter.upper()
+            self.update_input_display()
+    
+    def backspace(self):
+        """Remove last letter from current guess."""
+        if len(self.current_guess) > 0:
+            self.current_guess = self.current_guess[:-1]
+            self.update_input_display()
+    
+    def update_input_display(self):
+        """Update the input boxes display."""
+        for i, box in enumerate(self.input_boxes):
+            if i < len(self.current_guess):
+                box.config(text=self.current_guess[i], bg='#3a3a3c')
+            else:
+                box.config(text="", bg='#3a3a3c')
+    
+    def submit_guess(self):
+        """Submit the current guess."""
+        if len(self.current_guess) != 5:
+            messagebox.showwarning("Invalid Guess", "Guess must be exactly 5 letters.")
+            return
+        
+        # Check if valid word
+        try:
+            if not check_if_valid_word(self.current_guess):
+                messagebox.showwarning("Invalid Word", "That's not a valid English word.")
+                return
+        except Exception as e:
+            messagebox.showwarning("Validation Error", f"Could not validate word: {e}")
+            return
+        
+        # Check if we have guesses remaining
+        if len(self.guesses) >= self.max_guesses:
+            messagebox.showinfo("Game Over", "You've used all your guesses!")
+            return
+        
+        # Process the guess for all 4 words
+        guess = self.current_guess.upper()
+        self.guesses.append(guess)
+        
+        # Compare with each word
+        for word_idx in range(4):
+            if not self.solved[word_idx]:
+                result = compare_words(guess, self.words[word_idx], silent=True)
+                
+                # Update grid
+                grid = self.grids[word_idx]
+                guess_row = len(self.guesses) - 1
+                
+                for col in range(5):
+                    state = result[col]
+                    color = self._get_color(state)
+                    grid.grid_cells[guess_row][col].config(
+                        text=guess[col],
+                        bg=color,
+                        fg='white'
+                    )
+                    
+                    # Update letter state for keyboard
+                    letter_state_str = 'green' if state == 0 else ('yellow' if state == 1 else 'gray')
+                    self._update_letter_state(guess[col], letter_state_str)
+                
+                # Check if solved
+                if all(r == 0 for r in result):
+                    self.solved[word_idx] = True
+                    grid.word_label.config(text=f"✓ {self.words[word_idx]}")
+                    grid.word_label.config(fg='#538d4e')
+        
+        # Clear input
+        self.current_guess = ""
+        self.update_input_display()
+        self._update_keyboard()
+        
+        # Update status
+        guesses_remaining = self.max_guesses - len(self.guesses)
+        solved_count = sum(self.solved)
+        self.status_label.config(
+            text=f"Guesses remaining: {guesses_remaining} | Solved: {solved_count}/4"
+        )
+        
+        # Check game over
+        if all(self.solved):
+            messagebox.showinfo("Congratulations!", 
+                              f"You solved all 4 words in {len(self.guesses)} guesses!")
+        elif guesses_remaining == 0:
+            messagebox.showinfo("Game Over", 
+                               f"You ran out of guesses. Solved {solved_count}/4 words.")
+    
+    def on_key_press(self, event):
+        """Handle keyboard input."""
+        char = event.char.upper()
+        if char.isalpha() and len(char) == 1:
+            self.add_letter(char)
+        elif event.keysym == 'BackSpace':
+            self.backspace()
+        elif event.keysym == 'Return':
+            self.submit_guess()
+    
+    def run(self):
+        """Start the GUI main loop."""
+        self.root.mainloop()
+
 
 def run_quordle():
     """
@@ -63,94 +368,102 @@ def run_quordle():
         selected_puzzle['Word 4'].upper()
     ]
     
-    # Game state
-    solved = [False, False, False, False]
-    max_guesses = 9
-    guesses_remaining = max_guesses
-    guess_count = 0
-    
-    print("=" * 60)
-    print("Welcome to Quordle!")
-    print("=" * 60)
-    print(f"You have {max_guesses} guesses to solve all 4 words.")
-    print("Enter your guesses (5-letter words, uppercase or lowercase).\n")
-    
-    # Main game loop
-    while guesses_remaining > 0 and not all(solved):
-        print(f"\n--- Guess {guess_count + 1} of {max_guesses} ---")
-        
-        # Get user input
-        while True:
-            guess = input("Enter your guess: ").strip().upper()
-            
-            # Check if it's 5 letters
-            if len(guess) != 5:
-                print("Error: Guess must be exactly 5 letters. Please try again.")
-                continue
-            
-            # Check if it's a valid word
-            try:
-                if not check_if_valid_word(guess):
-                    print("Error: That's not a valid English word. Please try again.")
-                    continue
-                break
-            except ValueError as e:
-                print(f"Error: {e}")
-                continue
-            except ConnectionError as e:
-                print(f"Warning: Could not verify word validity: {e}")
-                print("Proceeding anyway...")
-                break
-        
-        # Compare guess with all 4 words
-        print(f"\nComparing '{guess}' with all 4 words:\n")
-        
-        for i, actual_word in enumerate(words):
-            if solved[i]:
-                print(f"Word {i+1}: {actual_word} (SOLVED)")
-            else:
-                print(f"Word {i+1}: ", end="")
-                result = compare_words(guess, actual_word)
-                
-                # Check if this guess perfectly matches the word
-                if all(r == 0 for r in result):
-                    solved[i] = True
-                    print(f"  ✓ Correct! Word {i+1} is {actual_word}")
-        
-        guess_count += 1
-        guesses_remaining -= 1
-        
-        # Show progress
-        solved_count = sum(solved)
-        print(f"\nProgress: {solved_count}/4 words solved")
-        if solved_count < 4 and guesses_remaining > 0:
-            print(f"You have {guesses_remaining} guesses remaining.")
-    
-    # Game over
-    print("\n" + "=" * 60)
-    print("GAME OVER")
-    print("=" * 60)
-    
-    if all(solved):
-        print(f"🎉 Congratulations! You solved all 4 words in {guess_count} guesses!")
+    # Launch GUI if available, otherwise use CLI
+    if TKINTER_AVAILABLE:
+        gui = QuordleGUI(words)
+        gui.run()
     else:
-        print("You ran out of guesses.")
-        solved_count = sum(solved)
-        print(f"You solved {solved_count}/4 words.")
-    
-    print("\nThe 4 words were:")
-    for i, word in enumerate(words):
-        status = "✓ SOLVED" if solved[i] else "✗ NOT SOLVED"
-        print(f"  Word {i+1}: {word} - {status}")
-    print()
+        # Fallback to CLI version
+        print("GUI not available, using command-line interface.")
+        print("=" * 60)
+        print("Welcome to Quordle!")
+        print("=" * 60)
+        print(f"You have 9 guesses to solve all 4 words.")
+        print("Enter your guesses (5-letter words, uppercase or lowercase).\n")
+        
+        # Game state
+        solved = [False, False, False, False]
+        max_guesses = 9
+        guesses_remaining = max_guesses
+        guess_count = 0
+        
+        # Main game loop
+        while guesses_remaining > 0 and not all(solved):
+            print(f"\n--- Guess {guess_count + 1} of {max_guesses} ---")
+            
+            # Get user input
+            while True:
+                guess = input("Enter your guess: ").strip().upper()
+                
+                # Check if it's 5 letters
+                if len(guess) != 5:
+                    print("Error: Guess must be exactly 5 letters. Please try again.")
+                    continue
+                
+                # Check if it's a valid word
+                try:
+                    if not check_if_valid_word(guess):
+                        print("Error: That's not a valid English word. Please try again.")
+                        continue
+                    break
+                except ValueError as e:
+                    print(f"Error: {e}")
+                    continue
+                except ConnectionError as e:
+                    print(f"Warning: Could not verify word validity: {e}")
+                    print("Proceeding anyway...")
+                    break
+            
+            # Compare guess with all 4 words
+            print(f"\nComparing '{guess}' with all 4 words:\n")
+            
+            for i, actual_word in enumerate(words):
+                if solved[i]:
+                    print(f"Word {i+1}: {actual_word} (SOLVED)")
+                else:
+                    print(f"Word {i+1}: ", end="")
+                    result = compare_words(guess, actual_word)
+                    
+                    # Check if this guess perfectly matches the word
+                    if all(r == 0 for r in result):
+                        solved[i] = True
+                        print(f"  ✓ Correct! Word {i+1} is {actual_word}")
+            
+            guess_count += 1
+            guesses_remaining -= 1
+            
+            # Show progress
+            solved_count = sum(solved)
+            print(f"\nProgress: {solved_count}/4 words solved")
+            if solved_count < 4 and guesses_remaining > 0:
+                print(f"You have {guesses_remaining} guesses remaining.")
+        
+        # Game over
+        print("\n" + "=" * 60)
+        print("GAME OVER")
+        print("=" * 60)
+        
+        if all(solved):
+            print(f"🎉 Congratulations! You solved all 4 words in {guess_count} guesses!")
+        else:
+            print("You ran out of guesses.")
+            solved_count = sum(solved)
+            print(f"You solved {solved_count}/4 words.")
+        
+        print("\nThe 4 words were:")
+        for i, word in enumerate(words):
+            status = "✓ SOLVED" if solved[i] else "✗ NOT SOLVED"
+            print(f"  Word {i+1}: {word} - {status}")
+        print()
 
-def compare_words(guess, actual):
+def compare_words(guess, actual, silent=False):
     """
     Compare a guessed word to the actual word and return Wordle-style feedback.
     
     Args:
         guess: The word the user guessed (5 letters, uppercase)
         actual: The actual word being guessed (5 letters, uppercase)
+        silent: If True, don't print the colored word (for GUI mode)
     
     Returns:
         A list of 5 integers:
@@ -158,7 +471,7 @@ def compare_words(guess, actual):
         - 1 (yellow): Letter is correct but in the wrong position
         - -1 (gray): Letter is not in the word at all
     
-    Also prints the guessed word with ANSI color codes:
+    Also prints the guessed word with ANSI color codes (unless silent=True):
     - Green for correct position
     - Yellow for wrong position
     - Gray for not in word
@@ -191,8 +504,9 @@ def compare_words(guess, actual):
                     actual_used[j] = True
                     break
     
-    # Print the word with colors
-    print_word_with_colors(guess, result)
+    # Print the word with colors (unless silent)
+    if not silent:
+        print_word_with_colors(guess, result)
     
     return result
 
