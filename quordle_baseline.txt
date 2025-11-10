@@ -1,0 +1,220 @@
+================================================================================
+QUORDLE BASELINE EVALUATION RESULTS
+================================================================================
+
+SUMMARY STATISTICS
+--------------------------------------------------------------------------------
+Baseline                       Solve Rate      Avg Guesses     Avg Time (s)   
+--------------------------------------------------------------------------------
+Random Guessing                 0.00%          9.00           0.000
+Feedback-Informed Random       44.00%          8.82           0.337
+Entropy-Based                  86.00%          8.24          13.406
+
+
+================================================================================
+BASELINE: Random Guessing
+================================================================================
+
+Total Games: 50
+Games Solved: 0
+Solve Rate: 0.00%
+Average Guesses: 9.00
+Median Guesses: 9
+Average Time: 0.000 seconds
+Median Time: 0.000 seconds
+Total Time: 0.01 seconds
+
+Solved Distribution:
+  0/4 words solved: 50 games (100.0%)
+
+Successful Puzzles: 0
+
+Failed Puzzles: 50
+  Failed puzzles:
+    Puzzle 0: NYLON, UDDER, PRUDE, NOISE - 0/4 solved in 9 guesses
+    Puzzle 1: NOISE, RELIC, TOPAZ, FUSSY - 0/4 solved in 9 guesses
+    Puzzle 2: WIDOW, SHACK, SKULL, FLOUT - 0/4 solved in 9 guesses
+    Puzzle 3: POSER, AMASS, FROND, ENJOY - 0/4 solved in 9 guesses
+    Puzzle 4: BROOD, DITTY, DEFER, OPERA - 0/4 solved in 9 guesses
+    Puzzle 5: BURLY, SOLAR, RALPH, SNORT - 0/4 solved in 9 guesses
+    Puzzle 6: TUTOR, TOWER, MANGA, IRATE - 0/4 solved in 9 guesses
+    Puzzle 7: TRULY, VALET, STONY, POPPY - 0/4 solved in 9 guesses
+    Puzzle 8: BULKY, AMPLY, TWIXT, SLING - 0/4 solved in 9 guesses
+    Puzzle 9: PIVOT, SCOLD, SHOUT, TEETH - 0/4 solved in 9 guesses
+    Puzzle 10: FLOSS, VIRAL, AORTA, FERRY - 0/4 solved in 9 guesses
+    Puzzle 11: NEWER, EXILE, SWEET, AFOUL - 0/4 solved in 9 guesses
+    Puzzle 12: SLEPT, OCTAL, SLIMY, ANGRY - 0/4 solved in 9 guesses
+    Puzzle 13: LEERY, BLIMP, VISTA, MUSKY - 0/4 solved in 9 guesses
+    Puzzle 14: EVOKE, BUNNY, FLICK, CROUP - 0/4 solved in 9 guesses
+    Puzzle 15: REFIT, THIEF, GREEN, PLUMB - 0/4 solved in 9 guesses
+    Puzzle 16: SHIRK, ERODE, TWEET, ROVER - 0/4 solved in 9 guesses
+    Puzzle 17: OFFAL, DRIER, PETTY, FOUND - 0/4 solved in 9 guesses
+    Puzzle 18: MAUVE, DINER, PRUDE, SIXTY - 0/4 solved in 9 guesses
+    Puzzle 19: AVAIL, BLEEP, GONER, THROW - 0/4 solved in 9 guesses
+    Puzzle 20: OTTER, WOMAN, GLOBE, BEZEL - 0/4 solved in 9 guesses
+    Puzzle 21: ROTOR, POOCH, SHYLY, GUAVA - 0/4 solved in 9 guesses
+    Puzzle 22: SUSHI, DROLL, BEING, NOSEY - 0/4 solved in 9 guesses
+    Puzzle 23: STAMP, COWER, DRILL, SCORN - 0/4 solved in 9 guesses
+    Puzzle 24: CROOK, EXACT, INDEX, PRIDE - 0/4 solved in 9 guesses
+    Puzzle 25: STEAM, SQUAD, GRIMY, UNZIP - 0/4 solved in 9 guesses
+    Puzzle 26: ACRID, SALON, PLEAT, CHURN - 0/4 solved in 9 guesses
+    Puzzle 27: SHARP, LODGE, TIMER, PAUSE - 0/4 solved in 9 guesses
+    Puzzle 28: FUROR, QUOTH, PRIMO, FIGHT - 0/4 solved in 9 guesses
+    Puzzle 29: AGING, INTER, SLUNG, GLOSS - 0/4 solved in 9 guesses
+    Puzzle 30: BOUND, TWINE, GROSS, MUCKY - 0/4 solved in 9 guesses
+    Puzzle 31: DIZZY, WACKY, APNEA, QUIET - 0/4 solved in 9 guesses
+    Puzzle 32: DECRY, AMPLY, AGATE, ALARM - 0/4 solved in 9 guesses
+    Puzzle 33: LITHE, WATER, FEMUR, FINCH - 0/4 solved in 9 guesses
+    Puzzle 34: STINK, GROIN, TUBER, DROOP - 0/4 solved in 9 guesses
+    Puzzle 35: AMUSE, TWEED, PINTO, TONIC - 0/4 solved in 9 guesses
+    Puzzle 36: CRIED, HYDRO, LYING, FERRY - 0/4 solved in 9 guesses
+    Puzzle 37: RISKY, SCARF, CARGO, PASTE - 0/4 solved in 9 guesses
+    Puzzle 38: SLIMY, ABYSS, RUMBA, SHALT - 0/4 solved in 9 guesses
+    Puzzle 39: CHURN, STUNT, MADAM, GAZER - 0/4 solved in 9 guesses
+    Puzzle 40: GLOAT, GRUEL, SPASM, SPORT - 0/4 solved in 9 guesses
+    Puzzle 41: UDDER, RATTY, BUSED, CLIMB - 0/4 solved in 9 guesses
+    Puzzle 42: GRACE, STAIR, ADOBE, SALAD - 0/4 solved in 9 guesses
+    Puzzle 43: EVICT, JUDGE, BUNCH, BEGAT - 0/4 solved in 9 guesses
+    Puzzle 44: EQUAL, TACIT, STUNT, LOFTY - 0/4 solved in 9 guesses
+    Puzzle 45: SAFER, ROVER, EXULT, UNLIT - 0/4 solved in 9 guesses
+    Puzzle 46: SALSA, OUTER, THERE, MUSHY - 0/4 solved in 9 guesses
+    Puzzle 47: SKATE, DREAM, ELIDE, TOWEL - 0/4 solved in 9 guesses
+    Puzzle 48: STALK, LOBBY, VIRAL, TIPSY - 0/4 solved in 9 guesses
+    Puzzle 49: BINGO, VALID, SWAMP, CHAIN - 0/4 solved in 9 guesses
+
+
+================================================================================
+BASELINE: Feedback-Informed Random
+================================================================================
+
+Total Games: 50
+Games Solved: 22
+Solve Rate: 44.00%
+Average Guesses: 8.82
+Median Guesses: 9
+Average Time: 0.337 seconds
+Median Time: 0.329 seconds
+Total Time: 16.83 seconds
+
+Solved Distribution:
+  4/4 words solved: 22 games (44.0%)
+  3/4 words solved: 15 games (30.0%)
+  2/4 words solved: 8 games (16.0%)
+  1/4 words solved: 4 games (8.0%)
+  0/4 words solved: 1 games (2.0%)
+
+Successful Puzzles: 22
+  Sample successful puzzles:
+    Puzzle 0: NYLON, UDDER, PRUDE, NOISE - 4/4 solved in 7 guesses
+    Puzzle 2: WIDOW, SHACK, SKULL, FLOUT - 4/4 solved in 8 guesses
+    Puzzle 4: BROOD, DITTY, DEFER, OPERA - 4/4 solved in 8 guesses
+    Puzzle 5: BURLY, SOLAR, RALPH, SNORT - 4/4 solved in 9 guesses
+    Puzzle 6: TUTOR, TOWER, MANGA, IRATE - 4/4 solved in 8 guesses
+    Puzzle 8: BULKY, AMPLY, TWIXT, SLING - 4/4 solved in 9 guesses
+    Puzzle 10: FLOSS, VIRAL, AORTA, FERRY - 4/4 solved in 9 guesses
+    Puzzle 12: SLEPT, OCTAL, SLIMY, ANGRY - 4/4 solved in 8 guesses
+    Puzzle 18: MAUVE, DINER, PRUDE, SIXTY - 4/4 solved in 9 guesses
+    Puzzle 21: ROTOR, POOCH, SHYLY, GUAVA - 4/4 solved in 9 guesses
+
+Failed Puzzles: 28
+  Failed puzzles:
+    Puzzle 1: NOISE, RELIC, TOPAZ, FUSSY - 3/4 solved in 9 guesses
+    Puzzle 3: POSER, AMASS, FROND, ENJOY - 3/4 solved in 9 guesses
+    Puzzle 7: TRULY, VALET, STONY, POPPY - 2/4 solved in 9 guesses
+    Puzzle 9: PIVOT, SCOLD, SHOUT, TEETH - 3/4 solved in 9 guesses
+    Puzzle 11: NEWER, EXILE, SWEET, AFOUL - 1/4 solved in 9 guesses
+    Puzzle 13: LEERY, BLIMP, VISTA, MUSKY - 3/4 solved in 9 guesses
+    Puzzle 14: EVOKE, BUNNY, FLICK, CROUP - 3/4 solved in 9 guesses
+    Puzzle 15: REFIT, THIEF, GREEN, PLUMB - 3/4 solved in 9 guesses
+    Puzzle 16: SHIRK, ERODE, TWEET, ROVER - 2/4 solved in 9 guesses
+    Puzzle 17: OFFAL, DRIER, PETTY, FOUND - 2/4 solved in 9 guesses
+    Puzzle 19: AVAIL, BLEEP, GONER, THROW - 1/4 solved in 9 guesses
+    Puzzle 20: OTTER, WOMAN, GLOBE, BEZEL - 1/4 solved in 9 guesses
+    Puzzle 22: SUSHI, DROLL, BEING, NOSEY - 3/4 solved in 9 guesses
+    Puzzle 23: STAMP, COWER, DRILL, SCORN - 2/4 solved in 9 guesses
+    Puzzle 24: CROOK, EXACT, INDEX, PRIDE - 3/4 solved in 9 guesses
+    Puzzle 26: ACRID, SALON, PLEAT, CHURN - 3/4 solved in 9 guesses
+    Puzzle 27: SHARP, LODGE, TIMER, PAUSE - 2/4 solved in 9 guesses
+    Puzzle 29: AGING, INTER, SLUNG, GLOSS - 1/4 solved in 9 guesses
+    Puzzle 30: BOUND, TWINE, GROSS, MUCKY - 2/4 solved in 9 guesses
+    Puzzle 31: DIZZY, WACKY, APNEA, QUIET - 3/4 solved in 9 guesses
+    Puzzle 32: DECRY, AMPLY, AGATE, ALARM - 2/4 solved in 9 guesses
+    Puzzle 33: LITHE, WATER, FEMUR, FINCH - 2/4 solved in 9 guesses
+    Puzzle 35: AMUSE, TWEED, PINTO, TONIC - 3/4 solved in 9 guesses
+    Puzzle 39: CHURN, STUNT, MADAM, GAZER - 3/4 solved in 9 guesses
+    Puzzle 40: GLOAT, GRUEL, SPASM, SPORT - 3/4 solved in 9 guesses
+    Puzzle 41: UDDER, RATTY, BUSED, CLIMB - 3/4 solved in 9 guesses
+    Puzzle 45: SAFER, ROVER, EXULT, UNLIT - 0/4 solved in 9 guesses
+    Puzzle 49: BINGO, VALID, SWAMP, CHAIN - 3/4 solved in 9 guesses
+
+
+================================================================================
+BASELINE: Entropy-Based
+================================================================================
+
+Total Games: 50
+Games Solved: 43
+Solve Rate: 86.00%
+Average Guesses: 8.24
+Median Guesses: 8
+Average Time: 13.406 seconds
+Median Time: 12.084 seconds
+Total Time: 670.30 seconds
+
+Solved Distribution:
+  4/4 words solved: 43 games (86.0%)
+  3/4 words solved: 7 games (14.0%)
+
+Successful Puzzles: 43
+  Sample successful puzzles:
+    Puzzle 0: NYLON, UDDER, PRUDE, NOISE - 4/4 solved in 8 guesses
+    Puzzle 1: NOISE, RELIC, TOPAZ, FUSSY - 4/4 solved in 8 guesses
+    Puzzle 2: WIDOW, SHACK, SKULL, FLOUT - 4/4 solved in 9 guesses
+    Puzzle 3: POSER, AMASS, FROND, ENJOY - 4/4 solved in 9 guesses
+    Puzzle 4: BROOD, DITTY, DEFER, OPERA - 4/4 solved in 8 guesses
+    Puzzle 5: BURLY, SOLAR, RALPH, SNORT - 4/4 solved in 8 guesses
+    Puzzle 6: TUTOR, TOWER, MANGA, IRATE - 4/4 solved in 8 guesses
+    Puzzle 7: TRULY, VALET, STONY, POPPY - 4/4 solved in 8 guesses
+    Puzzle 8: BULKY, AMPLY, TWIXT, SLING - 4/4 solved in 9 guesses
+    Puzzle 9: PIVOT, SCOLD, SHOUT, TEETH - 4/4 solved in 8 guesses
+
+Failed Puzzles: 7
+  Failed puzzles:
+    Puzzle 14: EVOKE, BUNNY, FLICK, CROUP - 3/4 solved in 9 guesses
+    Puzzle 16: SHIRK, ERODE, TWEET, ROVER - 3/4 solved in 9 guesses
+    Puzzle 20: OTTER, WOMAN, GLOBE, BEZEL - 3/4 solved in 9 guesses
+    Puzzle 29: AGING, INTER, SLUNG, GLOSS - 3/4 solved in 9 guesses
+    Puzzle 35: AMUSE, TWEED, PINTO, TONIC - 3/4 solved in 9 guesses
+    Puzzle 39: CHURN, STUNT, MADAM, GAZER - 3/4 solved in 9 guesses
+    Puzzle 47: SKATE, DREAM, ELIDE, TOWEL - 3/4 solved in 9 guesses
+
+
+================================================================================
+PUZZLE DIFFICULTY ANALYSIS
+================================================================================
+
+Puzzles where ALL baselines failed: 6
+  EVOKE, BUNNY, FLICK, CROUP
+  SHIRK, ERODE, TWEET, ROVER
+  OTTER, WOMAN, GLOBE, BEZEL
+  AGING, INTER, SLUNG, GLOSS
+  AMUSE, TWEED, PINTO, TONIC
+  CHURN, STUNT, MADAM, GAZER
+
+Puzzles where ALL baselines succeeded: 0
+
+Puzzles with mixed results: 44
+  NYLON, UDDER, PRUDE, NOISE: Random Guessing=✗, Feedback-Informed Random=✓, Entropy-Based=✓
+  NOISE, RELIC, TOPAZ, FUSSY: Random Guessing=✗, Feedback-Informed Random=✗, Entropy-Based=✓
+  WIDOW, SHACK, SKULL, FLOUT: Random Guessing=✗, Feedback-Informed Random=✓, Entropy-Based=✓
+  POSER, AMASS, FROND, ENJOY: Random Guessing=✗, Feedback-Informed Random=✗, Entropy-Based=✓
+  BROOD, DITTY, DEFER, OPERA: Random Guessing=✗, Feedback-Informed Random=✓, Entropy-Based=✓
+  BURLY, SOLAR, RALPH, SNORT: Random Guessing=✗, Feedback-Informed Random=✓, Entropy-Based=✓
+  TUTOR, TOWER, MANGA, IRATE: Random Guessing=✗, Feedback-Informed Random=✓, Entropy-Based=✓
+  TRULY, VALET, STONY, POPPY: Random Guessing=✗, Feedback-Informed Random=✗, Entropy-Based=✓
+  BULKY, AMPLY, TWIXT, SLING: Random Guessing=✗, Feedback-Informed Random=✓, Entropy-Based=✓
+  PIVOT, SCOLD, SHOUT, TEETH: Random Guessing=✗, Feedback-Informed Random=✗, Entropy-Based=✓
+
+================================================================================
+END OF REPORT
+================================================================================
