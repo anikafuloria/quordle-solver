@@ -1,0 +1,126 @@
+================================================================================
+QUORDLE MCTS EVALUATION RESULTS
+================================================================================
+
+SUMMARY STATISTICS
+--------------------------------------------------------------------------------
+MCTS Configuration                       Solve Rate      Avg Guesses     Avg Time (s)   
+--------------------------------------------------------------------------------
+MCTS (Without Prioritize Success)        20.00%          9.00          34.941
+MCTS (Prioritize Success)                30.00%          9.00          29.823
+
+
+================================================================================
+MCTS CONFIGURATION: MCTS (Without Prioritize Success)
+================================================================================
+
+Total Games: 10
+Games Solved: 2
+Solve Rate: 20.00%
+Average Guesses: 9.00
+Median Guesses: 9
+Average Time: 34.941 seconds
+Median Time: 35.066 seconds
+Total Time: 349.41 seconds
+
+Solved Distribution:
+  4/4 words solved: 2 games (20.0%)
+  3/4 words solved: 6 games (60.0%)
+  2/4 words solved: 1 games (10.0%)
+  1/4 words solved: 1 games (10.0%)
+
+Successful Puzzles: 2
+  Sample successful puzzles:
+    Puzzle 4: BROOD, DITTY, DEFER, OPERA - 4/4 solved in 9 guesses
+      Guesses: SPUMY -> FEINT -> ALLOW -> DROOK -> OPERA -> BROOD -> DITZY -> DEFER -> DITTY
+    Puzzle 8: BULKY, AMPLY, TWIXT, SLING - 4/4 solved in 9 guesses
+      Guesses: VODKA -> WHINE -> BLART -> LAMAS -> AMPUL -> SLING -> BULKY -> TWIXT -> AMPLY
+
+Failed Puzzles: 8
+  Failed puzzles:
+    Puzzle 0: NYLON, UDDER, PRUDE, NOISE - 3/4 solved in 9 guesses
+      Guesses: BARBY -> TRUED -> YOICK -> PSYOP -> UNDER -> ZYGON -> NYLON -> UDDER -> PRUDE
+    Puzzle 1: NOISE, RELIC, TOPAZ, FUSSY - 3/4 solved in 9 guesses
+      Guesses: MAINS -> RELAX -> GYPSY -> TOUSY -> WUSSY -> HUSSY -> NOISE -> RELIC -> FUSSY
+    Puzzle 2: WIDOW, SHACK, SKULL, FLOUT - 3/4 solved in 9 guesses
+      Guesses: TRASS -> BOULE -> MIGOD -> SPAWN -> SHAKA -> WIDOW -> SKULK -> FLOUT -> SKULL
+    Puzzle 3: POSER, AMASS, FROND, ENJOY - 3/4 solved in 9 guesses
+      Guesses: POWRE -> UNIFY -> BAALS -> AMAHS -> FRONT -> FROND -> ENVOY -> ENJOY -> POSER
+    Puzzle 5: BURLY, SOLAR, RALPH, SNORT - 3/4 solved in 9 guesses
+      Guesses: TWIST -> KHANS -> BURRO -> RAJAH -> OSCAR -> SOFAR -> BURLY -> RALPH -> SNORT
+    Puzzle 6: TUTOR, TOWER, MANGA, IRATE - 2/4 solved in 9 guesses
+      Guesses: PORNS -> ECARD -> ROVER -> KOKER -> UNLAW -> BOWER -> NINJA -> MANGA -> TUTOR
+    Puzzle 7: TRULY, VALET, STONY, POPPY - 1/4 solved in 9 guesses
+      Guesses: GALIA -> ROWTS -> STOUT -> HOBBY -> PODDY -> PONCY -> POMMY -> POKEY -> POPPY
+    Puzzle 9: PIVOT, SCOLD, SHOUT, TEETH - 3/4 solved in 9 guesses
+      Guesses: FIRTH -> ASSES -> GYPSY -> KHETH -> SLOMO -> SCOWL -> TEETH -> PIVOT -> SHOUT
+
+
+================================================================================
+MCTS CONFIGURATION: MCTS (Prioritize Success)
+================================================================================
+
+Total Games: 10
+Games Solved: 3
+Solve Rate: 30.00%
+Average Guesses: 9.00
+Median Guesses: 9
+Average Time: 29.823 seconds
+Median Time: 30.444 seconds
+Total Time: 298.23 seconds
+
+Solved Distribution:
+  4/4 words solved: 3 games (30.0%)
+  3/4 words solved: 5 games (50.0%)
+  2/4 words solved: 2 games (20.0%)
+
+Successful Puzzles: 3
+  Sample successful puzzles:
+    Puzzle 0: NYLON, UDDER, PRUDE, NOISE - 4/4 solved in 9 guesses
+      Guesses: MBARI -> TOCKY -> FREED -> OOZIE -> YUPON -> UDDER -> NOISE -> PRUDE -> NYLON
+    Puzzle 7: TRULY, VALET, STONY, POPPY - 4/4 solved in 9 guesses
+      Guesses: REPEN -> BLUET -> POPSY -> FILET -> AGLET -> TRULY -> POPPY -> STONY -> VALET
+    Puzzle 8: BULKY, AMPLY, TWIXT, SLING - 4/4 solved in 9 guesses
+      Guesses: GAVEL -> SQUIZ -> FIORD -> BULLY -> THINK -> SLING -> BULKY -> AMPLY -> TWIXT
+
+Failed Puzzles: 7
+  Failed puzzles:
+    Puzzle 1: NOISE, RELIC, TOPAZ, FUSSY - 3/4 solved in 9 guesses
+      Guesses: PONDS -> SIETH -> FRIZE -> REMIX -> REJIG -> NOISE -> FLASK -> RELIC -> FUSSY
+    Puzzle 2: WIDOW, SHACK, SKULL, FLOUT - 3/4 solved in 9 guesses
+      Guesses: EBONS -> SAMFU -> IODIC -> SCAPA -> SHUSH -> SKULL -> FLOUR -> WIDOW -> FLOUT
+    Puzzle 3: POSER, AMASS, FROND, ENJOY - 3/4 solved in 9 guesses
+      Guesses: DORBA -> CLAMS -> FROND -> INGOT -> SOWER -> HOSER -> ENVOY -> ENJOY -> POSER
+    Puzzle 4: BROOD, DITTY, DEFER, OPERA - 3/4 solved in 9 guesses
+      Guesses: PROWS -> ZANJA -> HEVEL -> MIFTY -> DROOK -> OPERA -> DEFER -> DICTY -> DITTY
+    Puzzle 5: BURLY, SOLAR, RALPH, SNORT - 2/4 solved in 9 guesses
+      Guesses: PATIN -> DOWSE -> BULLY -> JALAP -> SOLAS -> STONK -> SNOOT -> RALPH -> SNORT
+    Puzzle 6: TUTOR, TOWER, MANGA, IRATE - 2/4 solved in 9 guesses
+      Guesses: THOSE -> BRAWN -> PANDY -> TORIC -> FANGA -> VANGA -> KANGA -> TUTOR -> IRATE
+    Puzzle 9: PIVOT, SCOLD, SHOUT, TEETH - 3/4 solved in 9 guesses
+      Guesses: GULCH -> RIMAE -> KIOSK -> ZIPPO -> PINOT -> COOLS -> TEETH -> PIVOT -> SHOUT
+
+
+================================================================================
+PUZZLE DIFFICULTY ANALYSIS
+================================================================================
+
+Puzzles where ALL configurations failed: 6
+  NOISE, RELIC, TOPAZ, FUSSY
+  WIDOW, SHACK, SKULL, FLOUT
+  POSER, AMASS, FROND, ENJOY
+  BURLY, SOLAR, RALPH, SNORT
+  TUTOR, TOWER, MANGA, IRATE
+  PIVOT, SCOLD, SHOUT, TEETH
+
+Puzzles where ALL configurations succeeded: 1
+  BULKY, AMPLY, TWIXT, SLING
+
+Puzzles with mixed results: 3
+  NYLON, UDDER, PRUDE, NOISE: MCTS (Without Prioritize Success)=✗, MCTS (Prioritize Success)=✓
+  BROOD, DITTY, DEFER, OPERA: MCTS (Without Prioritize Success)=✓, MCTS (Prioritize Success)=✗
+  TRULY, VALET, STONY, POPPY: MCTS (Without Prioritize Success)=✗, MCTS (Prioritize Success)=✓
+
+================================================================================
+END OF REPORT
+================================================================================
