@@ -44,7 +44,7 @@ def parse_quordle_file(input_file, output_file):
 
 if __name__ == '__main__':
     input_file = 'quordle_daily.txt'
-    output_file = 'quordle_daily.csv'
+    output_file = 'quordle_all.csv'
     
     parse_quordle_file(input_file, output_file)
     print(f"Successfully parsed {input_file} into {output_file}")

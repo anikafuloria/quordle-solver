@@ -340,7 +340,7 @@ def run_quordle():
     If the guess perfectly matches one of the words, print a message of correctness (but keep going until all four words are solved or all 9 guesses are used up).
     """
     # Read the CSV file and pick a random puzzle
-    csv_file = 'quordle_daily.csv'
+    csv_file = 'data/quordle_all.csv'
     
     try:
         with open(csv_file, 'r', encoding='utf-8') as f:
