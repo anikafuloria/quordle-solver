@@ -6,120 +6,203 @@ SUMMARY STATISTICS
 --------------------------------------------------------------------------------
 MCTS Configuration                       Solve Rate      Avg Guesses     Avg Time (s)   
 --------------------------------------------------------------------------------
-MCTS (Without Prioritize Success)        20.00%          9.00          34.941
-MCTS (Prioritize Success)                30.00%          9.00          29.823
+MCTS (Win-focused)                       76.00%          8.94          15.169
+MCTS (Dense / Prioritize Success)        22.00%          8.98          16.012
 
 
 ================================================================================
-MCTS CONFIGURATION: MCTS (Without Prioritize Success)
+MCTS CONFIGURATION: MCTS (Win-focused)
 ================================================================================
 
-Total Games: 10
-Games Solved: 2
-Solve Rate: 20.00%
-Average Guesses: 9.00
+Total Games: 50
+Games Solved: 38
+Solve Rate: 76.00%
+Average Guesses: 8.94
 Median Guesses: 9
-Average Time: 34.941 seconds
-Median Time: 35.066 seconds
-Total Time: 349.41 seconds
+Average Time: 15.169 seconds
+Median Time: 14.741 seconds
+Total Time: 758.44 seconds
 
 Solved Distribution:
-  4/4 words solved: 2 games (20.0%)
-  3/4 words solved: 6 games (60.0%)
-  2/4 words solved: 1 games (10.0%)
-  1/4 words solved: 1 games (10.0%)
+  4/4 words solved: 38 games (76.0%)
+  3/4 words solved: 5 games (10.0%)
+  2/4 words solved: 7 games (14.0%)
 
-Successful Puzzles: 2
-  Sample successful puzzles:
-    Puzzle 4: BROOD, DITTY, DEFER, OPERA - 4/4 solved in 9 guesses
-      Guesses: SPUMY -> FEINT -> ALLOW -> DROOK -> OPERA -> BROOD -> DITZY -> DEFER -> DITTY
-    Puzzle 8: BULKY, AMPLY, TWIXT, SLING - 4/4 solved in 9 guesses
-      Guesses: VODKA -> WHINE -> BLART -> LAMAS -> AMPUL -> SLING -> BULKY -> TWIXT -> AMPLY
-
-Failed Puzzles: 8
-  Failed puzzles:
-    Puzzle 0: NYLON, UDDER, PRUDE, NOISE - 3/4 solved in 9 guesses
-      Guesses: BARBY -> TRUED -> YOICK -> PSYOP -> UNDER -> ZYGON -> NYLON -> UDDER -> PRUDE
-    Puzzle 1: NOISE, RELIC, TOPAZ, FUSSY - 3/4 solved in 9 guesses
-      Guesses: MAINS -> RELAX -> GYPSY -> TOUSY -> WUSSY -> HUSSY -> NOISE -> RELIC -> FUSSY
-    Puzzle 2: WIDOW, SHACK, SKULL, FLOUT - 3/4 solved in 9 guesses
-      Guesses: TRASS -> BOULE -> MIGOD -> SPAWN -> SHAKA -> WIDOW -> SKULK -> FLOUT -> SKULL
-    Puzzle 3: POSER, AMASS, FROND, ENJOY - 3/4 solved in 9 guesses
-      Guesses: POWRE -> UNIFY -> BAALS -> AMAHS -> FRONT -> FROND -> ENVOY -> ENJOY -> POSER
-    Puzzle 5: BURLY, SOLAR, RALPH, SNORT - 3/4 solved in 9 guesses
-      Guesses: TWIST -> KHANS -> BURRO -> RAJAH -> OSCAR -> SOFAR -> BURLY -> RALPH -> SNORT
-    Puzzle 6: TUTOR, TOWER, MANGA, IRATE - 2/4 solved in 9 guesses
-      Guesses: PORNS -> ECARD -> ROVER -> KOKER -> UNLAW -> BOWER -> NINJA -> MANGA -> TUTOR
-    Puzzle 7: TRULY, VALET, STONY, POPPY - 1/4 solved in 9 guesses
-      Guesses: GALIA -> ROWTS -> STOUT -> HOBBY -> PODDY -> PONCY -> POMMY -> POKEY -> POPPY
-    Puzzle 9: PIVOT, SCOLD, SHOUT, TEETH - 3/4 solved in 9 guesses
-      Guesses: FIRTH -> ASSES -> GYPSY -> KHETH -> SLOMO -> SCOWL -> TEETH -> PIVOT -> SHOUT
-
-
-================================================================================
-MCTS CONFIGURATION: MCTS (Prioritize Success)
-================================================================================
-
-Total Games: 10
-Games Solved: 3
-Solve Rate: 30.00%
-Average Guesses: 9.00
-Median Guesses: 9
-Average Time: 29.823 seconds
-Median Time: 30.444 seconds
-Total Time: 298.23 seconds
-
-Solved Distribution:
-  4/4 words solved: 3 games (30.0%)
-  3/4 words solved: 5 games (50.0%)
-  2/4 words solved: 2 games (20.0%)
-
-Successful Puzzles: 3
+Successful Puzzles: 38
   Sample successful puzzles:
     Puzzle 0: NYLON, UDDER, PRUDE, NOISE - 4/4 solved in 9 guesses
-      Guesses: MBARI -> TOCKY -> FREED -> OOZIE -> YUPON -> UDDER -> NOISE -> PRUDE -> NYLON
-    Puzzle 7: TRULY, VALET, STONY, POPPY - 4/4 solved in 9 guesses
-      Guesses: REPEN -> BLUET -> POPSY -> FILET -> AGLET -> TRULY -> POPPY -> STONY -> VALET
+      Guesses: ANTES -> POREY -> UMBER -> URGER -> NYLON -> UDDER -> NOOSE -> NOISE -> PRUDE
+    Puzzle 1: NOISE, RELIC, TOPAZ, FUSSY - 4/4 solved in 9 guesses
+      Guesses: ANTES -> YLIDE -> TABAC -> MELIC -> RELIC -> TOPAZ -> WUSSY -> FUSSY -> NOISE
+    Puzzle 2: WIDOW, SHACK, SKULL, FLOUT - 4/4 solved in 9 guesses
+      Guesses: ANTES -> YOICK -> SWACK -> SMACK -> SKULL -> SHACK -> WIZZO -> FLOUT -> WIDOW
+    Puzzle 3: POSER, AMASS, FROND, ENJOY - 4/4 solved in 9 guesses
+      Guesses: ANTES -> PRONG -> CRONK -> FROND -> ENJOY -> AMMAS -> AMAHS -> AMASS -> POSER
+    Puzzle 4: BROOD, DITTY, DEFER, OPERA - 4/4 solved in 9 guesses
+      Guesses: ANTES -> LIKER -> DRAVE -> DITTY -> JEERA -> CRUDO -> BROOD -> DEFER -> OPERA
+    Puzzle 5: BURLY, SOLAR, RALPH, SNORT - 4/4 solved in 9 guesses
+      Guesses: ANTES -> GOURA -> MARAH -> RALPH -> LURID -> CURLY -> BURLY -> SNORT -> SOLAR
+    Puzzle 6: TUTOR, TOWER, MANGA, IRATE - 4/4 solved in 9 guesses
+      Guesses: ANTES -> BALON -> NAMAZ -> MANNA -> MANIA -> MANGA -> TUTOR -> TOWER -> IRATE
+    Puzzle 7: TRULY, VALET, STONY, POPPY - 4/4 solved in 8 guesses
+      Guesses: ANTES -> FLUOR -> DOWDY -> TALEA -> VALET -> TRULY -> POPPY -> STONY
     Puzzle 8: BULKY, AMPLY, TWIXT, SLING - 4/4 solved in 9 guesses
-      Guesses: GAVEL -> SQUIZ -> FIORD -> BULLY -> THINK -> SLING -> BULKY -> AMPLY -> TWIXT
+      Guesses: ANTES -> OTHYL -> PFFTT -> TWIXT -> CURLY -> BULKY -> APPLY -> AMPLY -> SLING
+    Puzzle 9: PIVOT, SCOLD, SHOUT, TEETH - 4/4 solved in 9 guesses
+      Guesses: ANTES -> UTERO -> TOMOZ -> TEETH -> GIGOT -> SWOLL -> SCOLD -> PIVOT -> SHOUT
 
-Failed Puzzles: 7
+Failed Puzzles: 12
   Failed puzzles:
-    Puzzle 1: NOISE, RELIC, TOPAZ, FUSSY - 3/4 solved in 9 guesses
-      Guesses: PONDS -> SIETH -> FRIZE -> REMIX -> REJIG -> NOISE -> FLASK -> RELIC -> FUSSY
-    Puzzle 2: WIDOW, SHACK, SKULL, FLOUT - 3/4 solved in 9 guesses
-      Guesses: EBONS -> SAMFU -> IODIC -> SCAPA -> SHUSH -> SKULL -> FLOUR -> WIDOW -> FLOUT
-    Puzzle 3: POSER, AMASS, FROND, ENJOY - 3/4 solved in 9 guesses
-      Guesses: DORBA -> CLAMS -> FROND -> INGOT -> SOWER -> HOSER -> ENVOY -> ENJOY -> POSER
-    Puzzle 4: BROOD, DITTY, DEFER, OPERA - 3/4 solved in 9 guesses
-      Guesses: PROWS -> ZANJA -> HEVEL -> MIFTY -> DROOK -> OPERA -> DEFER -> DICTY -> DITTY
+    Puzzle 10: FLOSS, VIRAL, AORTA, FERRY - 3/4 solved in 9 guesses
+      Guesses: ANTES -> HORIS -> GERBE -> KERKY -> JERRY -> VERRY -> FERRY -> AORTA -> VIRAL
+    Puzzle 12: SLEPT, OCTAL, SLIMY, ANGRY - 3/4 solved in 9 guesses
+      Guesses: ANTES -> THESP -> SLEPT -> ANNAN -> SLUFF -> LITAI -> OCTAL -> ANGRY -> SLILY
+    Puzzle 19: AVAIL, BLEEP, GONER, THROW - 2/4 solved in 9 guesses
+      Guesses: ANTES -> FOYER -> HEXED -> EMMEW -> AGGAG -> AALII -> GONER -> CLEEP -> AVAIL
+    Puzzle 23: STAMP, COWER, DRILL, SCORN - 2/4 solved in 9 guesses
+      Guesses: ANTES -> PLIER -> STAPH -> STAMP -> GRILL -> KRILL -> BRILL -> DRILL -> SWORN
+    Puzzle 30: BOUND, TWINE, GROSS, MUCKY - 2/4 solved in 9 guesses
+      Guesses: ANTES -> BIOGS -> ELINT -> GOOFS -> GROSS -> TWINE -> BONNY -> HYPHY -> MUZZY
+    Puzzle 35: AMUSE, TWEED, PINTO, TONIC - 2/4 solved in 9 guesses
+      Guesses: ANTES -> FILET -> ABASE -> AMUSE -> NINTH -> TINTY -> TWEEP -> TWEER -> TWEED
+    Puzzle 39: CHURN, STUNT, MADAM, GAZER - 3/4 solved in 9 guesses
+      Guesses: ANTES -> PICRA -> QUALM -> STUNT -> KOKAM -> HAHAM -> CHURN -> MADAM -> GAGER
+    Puzzle 40: GLOAT, GRUEL, SPASM, SPORT - 2/4 solved in 9 guesses
+      Guesses: ANTES -> OUSIA -> TOKAY -> UGGED -> GLUER -> SCAFF -> SPAZZ -> SPASM -> GRUEL
+    Puzzle 45: SAFER, ROVER, EXULT, UNLIT - 3/4 solved in 9 guesses
+      Guesses: ANTES -> FORTE -> INNIT -> UNLIT -> EXULT -> SAFER -> KOKER -> DOZER -> COYER
+    Puzzle 46: SALSA, OUTER, THERE, MUSHY - 2/4 solved in 9 guesses
+      Guesses: ANTES -> SARVO -> OFTER -> SADDY -> SALAL -> SALSA -> BUSBY -> HUSHY -> OUTER
+    Puzzle 47: SKATE, DREAM, ELIDE, TOWEL - 3/4 solved in 9 guesses
+      Guesses: ANTES -> ILEAC -> OLLIE -> BLIVE -> GLIME -> YLIKE -> DREAM -> ELIDE -> SKATE
+    Puzzle 49: BINGO, VALID, SWAMP, CHAIN - 2/4 solved in 9 guesses
+      Guesses: ANTES -> LIANA -> SWARD -> SWASH -> SWACK -> SWAMP -> NINON -> ILIAD -> VALID
+
+
+================================================================================
+MCTS CONFIGURATION: MCTS (Dense / Prioritize Success)
+================================================================================
+
+Total Games: 50
+Games Solved: 11
+Solve Rate: 22.00%
+Average Guesses: 8.98
+Median Guesses: 9
+Average Time: 16.012 seconds
+Median Time: 14.512 seconds
+Total Time: 800.61 seconds
+
+Solved Distribution:
+  4/4 words solved: 11 games (22.0%)
+  3/4 words solved: 23 games (46.0%)
+  2/4 words solved: 16 games (32.0%)
+
+Successful Puzzles: 11
+  Sample successful puzzles:
+    Puzzle 1: NOISE, RELIC, TOPAZ, FUSSY - 4/4 solved in 9 guesses
+      Guesses: ANTES -> YLIDE -> TABAC -> MELIC -> RELIC -> TOPAZ -> HUSHY -> FUSSY -> NOISE
+    Puzzle 3: POSER, AMASS, FROND, ENJOY - 4/4 solved in 9 guesses
+      Guesses: ANTES -> PRONG -> CRONK -> FROND -> ENJOY -> AMMAS -> AMAHS -> AMASS -> POSER
+    Puzzle 4: BROOD, DITTY, DEFER, OPERA - 4/4 solved in 9 guesses
+      Guesses: ANTES -> LIKER -> DRAVE -> DITTY -> HERMA -> CROWD -> DEFER -> BROOD -> OPERA
+    Puzzle 7: TRULY, VALET, STONY, POPPY - 4/4 solved in 8 guesses
+      Guesses: ANTES -> FLUOR -> DOWDY -> TALEA -> VALET -> TRULY -> POPPY -> STONY
+    Puzzle 9: PIVOT, SCOLD, SHOUT, TEETH - 4/4 solved in 9 guesses
+      Guesses: ANTES -> UTERO -> TOMOZ -> TEETH -> SLOJD -> PICOT -> SHOUT -> SCOLD -> PIVOT
+    Puzzle 11: NEWER, EXILE, SWEET, AFOUL - 4/4 solved in 9 guesses
+      Guesses: ANTES -> OLDEN -> ZINEB -> AGLOO -> AFOUL -> CEILI -> EXILE -> NEWER -> SWEET
+    Puzzle 14: EVOKE, BUNNY, FLICK, CROUP - 4/4 solved in 9 guesses
+      Guesses: ANTES -> CHOLI -> FEOFF -> FLICK -> EVOKE -> COOMB -> CROWD -> CROUP -> BUNNY
+    Puzzle 15: REFIT, THIEF, GREEN, PLUMB - 4/4 solved in 9 guesses
+      Guesses: ANTES -> CURLI -> GLUGG -> FLUFF -> GREEN -> PLUMP -> PLUMB -> THIEF -> REFIT
+    Puzzle 18: MAUVE, DINER, PRUDE, SIXTY - 4/4 solved in 9 guesses
+      Guesses: ANTES -> READY -> SOOTY -> SIXTY -> DINER -> PRUDE -> GAUGE -> FAUVE -> MAUVE
+    Puzzle 28: FUROR, QUOTH, PRIMO, FIGHT - 4/4 solved in 9 guesses
+      Guesses: ANTES -> GUIDO -> QUOLL -> CRIBO -> JUROR -> QUOTH -> FUROR -> FIGHT -> PRIMO
+
+Failed Puzzles: 39
+  Failed puzzles:
+    Puzzle 0: NYLON, UDDER, PRUDE, NOISE - 3/4 solved in 9 guesses
+      Guesses: ANTES -> POREY -> UMBER -> UDDER -> SONCE -> ZYGON -> NOOSE -> PRUDE -> NYLON
+    Puzzle 2: WIDOW, SHACK, SKULL, FLOUT - 2/4 solved in 9 guesses
+      Guesses: ANTES -> YOICK -> SWACK -> SMACK -> SKULL -> WIZZO -> SPACK -> GLOUT -> WIDOW
     Puzzle 5: BURLY, SOLAR, RALPH, SNORT - 2/4 solved in 9 guesses
-      Guesses: PATIN -> DOWSE -> BULLY -> JALAP -> SOLAS -> STONK -> SNOOT -> RALPH -> SNORT
+      Guesses: ANTES -> GOURA -> MARAH -> PURPY -> CURVY -> SOWAR -> FURZY -> BURLY -> SNORT
     Puzzle 6: TUTOR, TOWER, MANGA, IRATE - 2/4 solved in 9 guesses
-      Guesses: THOSE -> BRAWN -> PANDY -> TORIC -> FANGA -> VANGA -> KANGA -> TUTOR -> IRATE
-    Puzzle 9: PIVOT, SCOLD, SHOUT, TEETH - 3/4 solved in 9 guesses
-      Guesses: GULCH -> RIMAE -> KIOSK -> ZIPPO -> PINOT -> COOLS -> TEETH -> PIVOT -> SHOUT
+      Guesses: ANTES -> BALON -> NAMAZ -> MANNA -> MANIA -> MANGA -> ROTOR -> TIARE -> TUTOR
+    Puzzle 8: BULKY, AMPLY, TWIXT, SLING - 3/4 solved in 9 guesses
+      Guesses: ANTES -> OTHYL -> PFFTT -> TWIXT -> APPLY -> SLINK -> LUCKY -> AMPLY -> BULKY
+    Puzzle 10: FLOSS, VIRAL, AORTA, FERRY - 2/4 solved in 9 guesses
+      Guesses: ANTES -> HORIS -> GERBE -> KERKY -> JERRY -> VERRY -> FERRY -> FLOCS -> AORTA
+    Puzzle 12: SLEPT, OCTAL, SLIMY, ANGRY - 3/4 solved in 9 guesses
+      Guesses: ANTES -> THESP -> SLEPT -> ANNAN -> SLUFF -> SLYLY -> DOTAL -> OCTAL -> ANGRY
+    Puzzle 13: LEERY, BLIMP, VISTA, MUSKY - 2/4 solved in 9 guesses
+      Guesses: ANTES -> CHIRO -> XVIII -> GLIFF -> SUKUK -> DUSKY -> LEERY -> BUSKY -> VISTA
+    Puzzle 16: SHIRK, ERODE, TWEET, ROVER - 3/4 solved in 9 guesses
+      Guesses: ANTES -> LIGER -> PERRY -> SHIRK -> TWEET -> RUDER -> ERODE -> ROBER -> ROMER
+    Puzzle 17: OFFAL, DRIER, PETTY, FOUND - 3/4 solved in 9 guesses
+      Guesses: ANTES -> FLAIR -> HALFA -> OFFAL -> FUNGO -> FOUND -> JETTY -> PETTY -> BIDER
+    Puzzle 19: AVAIL, BLEEP, GONER, THROW - 3/4 solved in 9 guesses
+      Guesses: ANTES -> FOYER -> HEXED -> EMMEW -> AGGAG -> QUEEK -> AVAIL -> THROW -> GONER
+    Puzzle 20: OTTER, WOMAN, GLOBE, BEZEL - 2/4 solved in 9 guesses
+      Guesses: ANTES -> DOBIE -> BREER -> BEVEL -> BEZEL -> OTTER -> POCAN -> HOGAN -> NONAN
+    Puzzle 21: ROTOR, POOCH, SHYLY, GUAVA - 3/4 solved in 9 guesses
+      Guesses: ANTES -> DRACO -> GYPSY -> TUTOR -> SLYLY -> GUAVA -> MOTOR -> ROTOR -> SHYLY
+    Puzzle 22: SUSHI, DROLL, BEING, NOSEY - 3/4 solved in 9 guesses
+      Guesses: ANTES -> YUCKO -> OVOID -> DHOLL -> DROLL -> WINZE -> NOSEY -> EXING -> SUSHI
+    Puzzle 23: STAMP, COWER, DRILL, SCORN - 2/4 solved in 9 guesses
+      Guesses: ANTES -> PLIER -> STAPH -> STAMP -> GRILL -> KRILL -> BRILL -> DRILL -> SWORN
+    Puzzle 24: CROOK, EXACT, INDEX, PRIDE - 2/4 solved in 9 guesses
+      Guesses: ANTES -> GREBO -> FROMM -> CROCK -> TEACH -> EPACT -> PRIZE -> EXACT -> CROOK
+    Puzzle 25: STEAM, SQUAD, GRIMY, UNZIP - 2/4 solved in 9 guesses
+      Guesses: ANTES -> ROSHA -> STEAM -> SALAL -> KNICK -> SQUAW -> SQUAD -> UNFIX -> UNPIN
+    Puzzle 26: ACRID, SALON, PLEAT, CHURN - 3/4 solved in 9 guesses
+      Guesses: ANTES -> RUBIN -> UPRUN -> EXPAT -> SHAWN -> AGRIA -> PLEAT -> CHURN -> ACRID
+    Puzzle 27: SHARP, LODGE, TIMER, PAUSE - 3/4 solved in 9 guesses
+      Guesses: ANTES -> SPACE -> MERDE -> SHARP -> PASSE -> PAUSE -> DIXIE -> WODGE -> TIMER
+    Puzzle 29: AGING, INTER, SLUNG, GLOSS - 3/4 solved in 9 guesses
+      Guesses: ANTES -> OMBUS -> CORKS -> ENTER -> AJWAN -> INTER -> AGING -> SHOGS -> GLOSS
 
 
 ================================================================================
 PUZZLE DIFFICULTY ANALYSIS
 ================================================================================
 
-Puzzles where ALL configurations failed: 6
+Puzzles where ALL configurations failed: 12
+  FLOSS, VIRAL, AORTA, FERRY
+  SLEPT, OCTAL, SLIMY, ANGRY
+  AVAIL, BLEEP, GONER, THROW
+  STAMP, COWER, DRILL, SCORN
+  BOUND, TWINE, GROSS, MUCKY
+  AMUSE, TWEED, PINTO, TONIC
+  CHURN, STUNT, MADAM, GAZER
+  GLOAT, GRUEL, SPASM, SPORT
+  SAFER, ROVER, EXULT, UNLIT
+  SALSA, OUTER, THERE, MUSHY
+
+Puzzles where ALL configurations succeeded: 11
   NOISE, RELIC, TOPAZ, FUSSY
-  WIDOW, SHACK, SKULL, FLOUT
   POSER, AMASS, FROND, ENJOY
-  BURLY, SOLAR, RALPH, SNORT
-  TUTOR, TOWER, MANGA, IRATE
+  BROOD, DITTY, DEFER, OPERA
+  TRULY, VALET, STONY, POPPY
   PIVOT, SCOLD, SHOUT, TEETH
+  NEWER, EXILE, SWEET, AFOUL
+  EVOKE, BUNNY, FLICK, CROUP
+  REFIT, THIEF, GREEN, PLUMB
+  MAUVE, DINER, PRUDE, SIXTY
+  FUROR, QUOTH, PRIMO, FIGHT
 
-Puzzles where ALL configurations succeeded: 1
-  BULKY, AMPLY, TWIXT, SLING
-
-Puzzles with mixed results: 3
-  NYLON, UDDER, PRUDE, NOISE: MCTS (Without Prioritize Success)=✗, MCTS (Prioritize Success)=✓
-  BROOD, DITTY, DEFER, OPERA: MCTS (Without Prioritize Success)=✓, MCTS (Prioritize Success)=✗
-  TRULY, VALET, STONY, POPPY: MCTS (Without Prioritize Success)=✗, MCTS (Prioritize Success)=✓
+Puzzles with mixed results: 27
+  NYLON, UDDER, PRUDE, NOISE: MCTS (Win-focused)=✓, MCTS (Dense / Prioritize Success)=✗
+  WIDOW, SHACK, SKULL, FLOUT: MCTS (Win-focused)=✓, MCTS (Dense / Prioritize Success)=✗
+  BURLY, SOLAR, RALPH, SNORT: MCTS (Win-focused)=✓, MCTS (Dense / Prioritize Success)=✗
+  TUTOR, TOWER, MANGA, IRATE: MCTS (Win-focused)=✓, MCTS (Dense / Prioritize Success)=✗
+  BULKY, AMPLY, TWIXT, SLING: MCTS (Win-focused)=✓, MCTS (Dense / Prioritize Success)=✗
+  LEERY, BLIMP, VISTA, MUSKY: MCTS (Win-focused)=✓, MCTS (Dense / Prioritize Success)=✗
+  SHIRK, ERODE, TWEET, ROVER: MCTS (Win-focused)=✓, MCTS (Dense / Prioritize Success)=✗
+  OFFAL, DRIER, PETTY, FOUND: MCTS (Win-focused)=✓, MCTS (Dense / Prioritize Success)=✗
+  OTTER, WOMAN, GLOBE, BEZEL: MCTS (Win-focused)=✓, MCTS (Dense / Prioritize Success)=✗
+  ROTOR, POOCH, SHYLY, GUAVA: MCTS (Win-focused)=✓, MCTS (Dense / Prioritize Success)=✗
 
 ================================================================================
 END OF REPORT

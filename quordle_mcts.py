@@ -81,8 +81,7 @@ import csv
 import random
 import math
 import time
-from collections import defaultdict
-from quordle_game import compare_words
+from collections import defaultdict, Counter
 
 try:
     from tqdm import tqdm
@@ -92,6 +91,7 @@ except ImportError:
     def tqdm(iterable, *args, **kwargs):
         return iterable
 
+# ----- Utilities / IO -----
 
 def load_valid_words(filename='all_valid_words.txt'):
     """Load all valid 5-letter words from a text file."""
@@ -107,6 +107,27 @@ def load_valid_words(filename='all_valid_words.txt'):
         return []
     return words
 
+def load_puzzles(filename, num_puzzles=None):
+    """Load puzzles from CSV file (expects columns 'Word 1'..'Word 4')."""
+    puzzles = []
+    try:
+        with open(filename, 'r', encoding='utf-8') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                words = [
+                    row['Word 1'].upper(),
+                    row['Word 2'].upper(),
+                    row['Word 3'].upper(),
+                    row['Word 4'].upper()
+                ]
+                puzzles.append(words)
+                if num_puzzles and len(puzzles) >= num_puzzles:
+                    break
+    except FileNotFoundError:
+        print(f"Warning: Could not find {filename}")
+    return puzzles
+
+# ----- Feedback / filtering -----
 
 def get_feedback(guess, solution):
     """
@@ -135,32 +156,32 @@ def get_feedback(guess, solution):
                 break
     return tuple(feedback)
 
-
 def filter_candidates_by_feedback(candidates, guess, feedback):
     """Filter candidate words to those consistent with feedback tuple."""
     filtered = []
     g = guess.upper()
     for cand in candidates:
-        cand = cand.upper()
-        cand_fb = get_feedback(g, cand)
+        cand_u = cand.upper()
+        cand_fb = get_feedback(g, cand_u)
         if cand_fb == tuple(feedback):
-            filtered.append(cand)
+            filtered.append(cand_u)
     return filtered
 
+# ----- State & Node -----
 
 class QuordleState:
     """Represents the state of a Quordle game."""
     
     def __init__(self, candidate_sets, solved, turn, max_turns=9, known_grey_letters=None):
         """
-        Initialize game state.
-        - candidate_sets: list of 4 candidate word sets (one per board)
-        - solved: list of 4 booleans indicating if each board is solved
+        - candidate_sets: list of 4 iterable of candidate words (strings)
+        - solved: list of 4 booleans
         - turn: current turn number (0-indexed)
-        - max_turns: maximum number of turns allowed
-        - known_grey_letters: list of 4 sets, each containing letters known to be absent for that board
+        - max_turns: maximum allowed turns
+        - known_grey_letters: list of 4 iterables of letters
         """
-        self.candidate_sets = [set(cs) for cs in candidate_sets]  # Convert to sets for efficiency
+        # Normalize to sets of uppercase words
+        self.candidate_sets = [set(w.upper() for w in cs) for cs in candidate_sets]
         self.solved = solved.copy()
         self.turn = turn
         self.max_turns = max_turns
@@ -183,14 +204,13 @@ class QuordleState:
             [set(gl) for gl in self.known_grey_letters]
         )
 
-
 class MCTSNode:
     """Node in the MCTS tree."""
     
     def __init__(self, state, parent=None, action=None):
         self.state = state
         self.parent = parent
-        self.action = action  # The action that led to this node
+        self.action = action  # The action (guess) that led to this node
         self.children = {}  # action -> child_node
         self.visits = 0
         self.value_sum = 0.0
@@ -228,75 +248,128 @@ class MCTSNode:
         """Get the best child according to UCT."""
         if not self.children:
             return None
-        parent_visits = self.visits
+        parent_visits = self.visits if self.visits > 0 else 1
         return max(self.children.values(), key=lambda child: child.uct_value(C, parent_visits))
 
+# ----- Heuristics & improved action pool -----
+
+def build_letter_frequency(candidate_sets):
+    """
+    Build letter frequency across union of candidate sets (only unsolved boards).
+    Returns dict mapping letter -> relative frequency.
+    """
+    cnt = Counter()
+    total_words = 0
+    for cs in candidate_sets:
+        for w in cs:
+            total_words += 1
+            # count unique letters per word to encourage coverage
+            for ch in set(w):
+                cnt[ch] += 1
+    if total_words == 0:
+        # return zeros for all letters
+        return {c: 0.0 for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
+    letter_freq = {ch: cnt[ch] / total_words for ch in cnt}
+    return letter_freq
+
+def score_word_by_freq(word, letter_freq, penalize_repeats=True):
+    """
+    Score a 5-letter word by the letter frequency dict.
+    Reward unique letters higher.
+    """
+    w = word.upper()
+    s = 0.0
+    seen = set()
+    for ch in w:
+        s += letter_freq.get(ch, 0.0)
+        if penalize_repeats and ch in seen:
+            # small penalty for repeats
+            s -= 0.25 * letter_freq.get(ch, 0.0)
+        seen.add(ch)
+    # small bonus for number of unique letters
+    s += 0.5 * len(seen)
+    return s
 
 def action_pool(state, A_max, valid_words):
     """
-    Generate action pool for a state.
-    - state: current game state
-    - A_max: maximum number of actions to consider
-    - valid_words: list of all valid words
-    Returns: list of action words
+    Improved action pool:
+    - Rank union of candidate sets by letter-frequency score and return top A_max.
+    - If union is empty, fallback to top-scoring words from valid_words.
     """
-    # Get union of candidate sets for unsolved boards
+    # Union of candidates for unsolved boards
     union_candidates = set()
     for i in range(4):
         if not state.solved[i] and state.candidate_sets[i]:
             union_candidates.update(state.candidate_sets[i])
+    letter_freq = build_letter_frequency(state.candidate_sets)
     
-    # If union is empty or too small, use all valid words
-    if not union_candidates:
-        pool = list(valid_words)
+    pool = []
+    if union_candidates:
+        scored = [(score_word_by_freq(w, letter_freq), w) for w in union_candidates]
+        scored.sort(reverse=True, key=lambda x: (x[0], x[1]))
+        pool = [w for _, w in scored[:A_max]]
     else:
-        pool = list(union_candidates)
-    
-    # Limit to A_max actions, prefer candidates
-    if len(pool) > A_max:
-        # Randomly sample to get diverse actions
-        pool = random.sample(pool, A_max)
-    
+        scored = [(score_word_by_freq(w, letter_freq), w) for w in valid_words]
+        scored.sort(reverse=True, key=lambda x: (x[0], x[1]))
+        pool = [w for _, w in scored[:A_max]]
     return pool
 
+def greedy_pick(state, valid_words):
+    """
+    Greedy heuristic for rollout: pick best-scoring word from union candidate sets
+    or best of valid_words if union is empty.
+    """
+    union_candidates = set()
+    for i in range(4):
+        if not state.solved[i] and state.candidate_sets[i]:
+            union_candidates.update(state.candidate_sets[i])
+    letter_freq = build_letter_frequency(state.candidate_sets)
+    if union_candidates:
+        best = max(union_candidates, key=lambda w: score_word_by_freq(w, letter_freq))
+        return best
+    else:
+        best = max(valid_words, key=lambda w: score_word_by_freq(w.upper(), letter_freq))
+        return best.upper()
+
+# ----- State expansion -----
 
 def expand_state(state, action, solutions):
     """
-    Expand state by applying an action and sampling solutions.
-    - state: current state
-    - action: the guess word
-    - solutions: list of 4 actual solution words (for simulation)
-    Returns: new state after applying action
+    Expand state by applying an action and using solutions (for simulation).
+    Returns: new_state after applying action.
     """
     new_state = state.copy()
     new_state.turn += 1
     
-    # Apply action to each unsolved board
     for i in range(4):
         if new_state.solved[i]:
             continue
         
-        # Get feedback for this board (using sampled solution)
         feedback = get_feedback(action, solutions[i])
         
         # Check if solved
         if all(f == 0 for f in feedback):
             new_state.solved[i] = True
-            new_state.candidate_sets[i] = {action}
+            new_state.candidate_sets[i] = {action.upper()}
         else:
-            # Update candidate set
-            new_state.candidate_sets[i] = set(filter_candidates_by_feedback(
-                list(new_state.candidate_sets[i]), action, feedback
-            ))
+            # Update candidate set using consistent feedback
+            prev_candidates = new_state.candidate_sets[i]
+            if prev_candidates:
+                filtered = set(filter_candidates_by_feedback(prev_candidates, action, feedback))
+                # if filtering empties set, keep prev_candidates to avoid breakage (fallback)
+                new_state.candidate_sets[i] = filtered if filtered else set(prev_candidates)
+            else:
+                # no candidates: keep as-is or fallback to empty set
+                new_state.candidate_sets[i] = set()
             
             # Update known grey letters
             for j in range(5):
                 if feedback[j] == 2:  # Gray
-                    letter = action[j]
+                    letter = action[j].upper()
                     # Check if this letter appears as green or yellow elsewhere in the guess
                     has_green_yellow = False
                     for k in range(5):
-                        if k != j and action[k] == letter and feedback[k] in [0, 1]:
+                        if k != j and action[k] == action[j] and feedback[k] in [0, 1]:
                             has_green_yellow = True
                             break
                     if not has_green_yellow:
@@ -304,180 +377,147 @@ def expand_state(state, action, solutions):
     
     return new_state
 
+# ----- Reward functions -----
 
 def compute_reward_without_prioritize(state, action, solutions, prev_state):
     """
     Compute reward without prioritizing success (standard green/yellow rewards).
-    - state: state after action
-    - action: the guess word
-    - solutions: list of 4 actual solution words
-    - prev_state: state before action
-    Returns: raw reward value
     """
     reward = 0.0
-    
-    # Process each board
+    action = action.upper()
     for i in range(4):
         if prev_state.solved[i]:
             continue
-        
         feedback = get_feedback(action, solutions[i])
-        
-        # Green: +5 per green
         greens = sum(1 for f in feedback if f == 0)
         reward += greens * 5
-        
-        # Yellow: +1 per yellow
         yellows = sum(1 for f in feedback if f == 1)
         reward += yellows * 1
-        
-        # Solve bonus: +10 if solved this turn
         if state.solved[i] and not prev_state.solved[i]:
             reward += 10
-    
-    # Global guess-efficiency bonus
     if all(state.solved):
         remaining_guesses = state.max_turns - state.turn
         reward += remaining_guesses * 1
-    
     return reward
-
 
 def compute_reward_prioritize_success(state, action, solutions, prev_state):
     """
     Compute reward prioritizing success (unique letter coverage).
-    Focus on covering unique letters, not green/yellow feedback.
-    - state: state after action
-    - action: the guess word
-    - solutions: list of 4 actual solution words
-    - prev_state: state before action
-    Returns: raw reward value
     """
     reward = 0.0
-    
-    # Count unique letters in the guess
+    action = action.upper()
     unique_letters = set(action)
-    reward += len(unique_letters) * 2  # Reward for covering unique letters
-    
-    # Also reward for new information discovered
+    reward += len(unique_letters) * 2
     for i in range(4):
         if prev_state.solved[i]:
             continue
-        
-        # Count new grey letters discovered
         feedback = get_feedback(action, solutions[i])
         new_greys = 0
         for j in range(5):
-            if feedback[j] == 2:  # Gray
+            if feedback[j] == 2:
                 letter = action[j]
-                # Check if this is a new grey letter for this board
                 if letter not in prev_state.known_grey_letters[i]:
-                    # Make sure it's not green/yellow elsewhere
+                    # confirm not green/yellow elsewhere
                     has_green_yellow = False
                     for k in range(5):
-                        if k != j and action[k] == letter and feedback[k] in [0, 1]:
+                        if k != j and action[k] == action[j] and feedback[k] in [0,1]:
                             has_green_yellow = True
                             break
                     if not has_green_yellow:
                         new_greys += 1
-        
         reward += new_greys * 2
-        
-        # Solve bonus: +10 if solved this turn
         if state.solved[i] and not prev_state.solved[i]:
             reward += 10
-    
-    # Global guess-efficiency bonus
     if all(state.solved):
         remaining_guesses = state.max_turns - state.turn
         reward += remaining_guesses * 1
-    
     return reward
 
-
-def rollout_simulation(state, valid_words, max_turns, prioritize_success=False):
+def compute_reward_win_focused(state, prev_state):
     """
-    Simulate a game from the given state to completion.
-    During simulation, sample solutions from candidate sets.
-    Returns: total raw reward accumulated
+    Win-focused relatively simple reward:
+    - Big bonus for finishing all boards
+    - Small credit for newly solved boards and for reducing candidate set sizes
+    """
+    solved_now = sum(state.solved)
+    solved_prev = sum(prev_state.solved)
+    solved_gain = solved_now - solved_prev
+    if all(state.solved):
+        remaining = max(0, state.max_turns - state.turn)
+        raw = 50.0 + 5.0 * remaining
+        return raw
+    # Candidate reduction metric
+    candidate_reduction = 0.0
+    for i in range(4):
+        prev_size = len(prev_state.candidate_sets[i]) if prev_state.candidate_sets[i] else 0
+        cur_size = len(state.candidate_sets[i]) if state.candidate_sets[i] else 0
+        if prev_size > 0:
+            reduction = max(0, prev_size - cur_size) / prev_size
+            candidate_reduction += reduction
+    raw = 5.0 * solved_gain + 2.0 * candidate_reduction
+    return raw
+
+def normalize_reward(raw_reward, min_reward=None, max_reward=None):
+    """
+    Normalize reward to [0,1]. If min/max provided, use linear scaling.
+    Otherwise use tanh-style scaled mapping.
+    """
+    if min_reward is not None and max_reward is not None and max_reward != min_reward:
+        normalized = (raw_reward - min_reward) / (max_reward - min_reward)
+        return max(0.0, min(1.0, normalized))
+    scaled = math.tanh(raw_reward / 20.0)
+    return (scaled + 1.0) / 2.0
+
+# ----- Rollout / playout -----
+
+def rollout_simulation(state, valid_words, max_turns, prioritize_success=False, rollout_depth_limit=None):
+    """
+    Improved rollout: deterministic greedy playouts using heuristic picks.
+    Returns total raw reward accumulated.
     """
     current_state = state.copy()
     total_reward = 0.0
     
-    # Sample solutions from candidate sets for simulation
+    # Sample solutions for playout; these are the simulated "hidden" words
     sampled_solutions = []
     for i in range(4):
-        if current_state.solved[i]:
-            # If solved, use the only candidate
-            sampled_solutions.append(list(current_state.candidate_sets[i])[0])
+        if current_state.solved[i] and current_state.candidate_sets[i]:
+            sampled_solutions.append(next(iter(current_state.candidate_sets[i])))
         elif current_state.candidate_sets[i]:
-            # Sample a random candidate
             sampled_solutions.append(random.choice(list(current_state.candidate_sets[i])))
         else:
-            # Fallback (shouldn't happen)
             sampled_solutions.append(random.choice(valid_words))
     
-    # Simple rollout strategy: random valid guesses from candidate sets
+    steps = 0
     while not current_state.is_terminal():
-        # Choose a random action from union of candidate sets
-        union_candidates = set()
-        for i in range(4):
-            if not current_state.solved[i] and current_state.candidate_sets[i]:
-                union_candidates.update(current_state.candidate_sets[i])
-        
-        if not union_candidates:
-            # Fallback to random valid word
-            action = random.choice(valid_words)
-        else:
-            action = random.choice(list(union_candidates))
-        
+        steps += 1
+        if rollout_depth_limit is not None and steps > rollout_depth_limit:
+            frac_solved = sum(current_state.solved) / 4.0
+            return frac_solved * 10.0
+        action = greedy_pick(current_state, valid_words)
         prev_state = current_state.copy()
         current_state = expand_state(current_state, action, sampled_solutions)
-        
-        # Update sampled solutions if needed (re-sample from new candidate sets)
+        # If a sampled solution is eliminated from its candidate set, re-sample
         for i in range(4):
             if not current_state.solved[i] and current_state.candidate_sets[i]:
-                # Re-sample if the current solution is no longer in candidate set
                 if sampled_solutions[i] not in current_state.candidate_sets[i]:
                     sampled_solutions[i] = random.choice(list(current_state.candidate_sets[i]))
-        
-        # Compute reward
+        # Compute reward for this step
         if prioritize_success:
             reward = compute_reward_prioritize_success(current_state, action, sampled_solutions, prev_state)
         else:
-            reward = compute_reward_without_prioritize(current_state, action, sampled_solutions, prev_state)
-        
+            reward = compute_reward_win_focused(current_state, prev_state)
         total_reward += reward
-    
     return total_reward
 
+# ----- MCTS core -----
 
-def normalize_reward(raw_reward, min_reward=-100, max_reward=200):
-    """
-    Normalize reward to [0, 1] range.
-    Adjust min/max based on typical reward ranges.
-    """
-    if max_reward == min_reward:
-        return 0.5
-    normalized = (raw_reward - min_reward) / (max_reward - min_reward)
-    return max(0.0, min(1.0, normalized))
-
-
-def quordle_mcts(root_state, solutions, valid_words, iterations=1, C=0.5, A_max=200, max_turns=9, prioritize_success=False, show_progress=False):
+def quordle_mcts(root_state, solutions, valid_words, iterations=1, C=0.5, A_max=200, max_turns=9,
+                 prioritize_success=False, reward_mode="win", rollout_depth_limit=None, show_progress=False):
     """
     Main MCTS algorithm for Quordle.
-    
-    - root_state: initial game state
-    - solutions: list of 4 actual solution words (for simulation)
-    - valid_words: list of all valid words
-    - iterations: number of MCTS iterations
-    - C: exploration parameter for UCT
-    - A_max: maximum actions to consider per node
-    - max_turns: maximum turns allowed
-    - prioritize_success: if True, use prioritize success reward function
-    - show_progress: if True, show progress bar for iterations
-    
-    Returns: best action (word to guess)
+    - reward_mode: "win" (recommended) or "dense"
+    - prioritize_success: if True, uses the 'prioritize success' dense reward function in rollouts
     """
     root = MCTSNode(root_state)
     root.untried_actions = action_pool(root_state, A_max, valid_words)
@@ -509,7 +549,10 @@ def quordle_mcts(root_state, solutions, valid_words, iterations=1, C=0.5, A_max=
             path.append(node)
         
         # SIMULATION / PLAYOUT
-        R_raw = rollout_simulation(node.state, valid_words, max_turns, prioritize_success)
+        # choose whether rollouts should use prioritize_success (your original dense prioritize) or not
+        R_raw = rollout_simulation(node.state, valid_words, max_turns,
+                                   prioritize_success=prioritize_success and (reward_mode == "dense"),
+                                   rollout_depth_limit=rollout_depth_limit)
         
         # NORMALIZE reward to [0,1]
         R_norm = normalize_reward(R_raw)
@@ -521,7 +564,6 @@ def quordle_mcts(root_state, solutions, valid_words, iterations=1, C=0.5, A_max=
     
     # Return best action (child of root with highest visits)
     if not root.children:
-        # Fallback: return random action from untried or union of candidates
         if root.untried_actions:
             return random.choice(root.untried_actions)
         union = set()
@@ -535,31 +577,20 @@ def quordle_mcts(root_state, solutions, valid_words, iterations=1, C=0.5, A_max=
     best_child = max(root.children.values(), key=lambda c: c.visits)
     return best_child.action
 
+# ----- High-level solve / evaluation -----
 
-def solve_quordle_mcts(words, valid_words, iterations=1, C=0.5, A_max=200, max_turns=9, prioritize_success=False, show_progress=False):
+def solve_quordle_mcts(words, valid_words, iterations=1, C=0.5, A_max=200, max_turns=9,
+                       prioritize_success=False, reward_mode="win", rollout_depth_limit=None, show_progress=False):
     """
     Solve a Quordle puzzle using MCTS.
-    
-    - words: list of 4 target solution words
-    - valid_words: list of all valid words
-    - iterations: MCTS iterations per move
-    - C: exploration parameter
-    - A_max: max actions per node
-    - max_turns: maximum turns
-    - prioritize_success: which reward function to use
-    - show_progress: if True, show progress bars
-    
-    Returns: tuple (solved_count, num_guesses, guesses_list)
+    Returns: (solved_count, num_guesses, guesses_list)
     """
-    # Initialize state: all words are candidates, none solved
     candidate_sets = [set(valid_words) for _ in range(4)]
     solved = [False] * 4
     initial_state = QuordleState(candidate_sets, solved, turn=0, max_turns=max_turns)
-    
     current_state = initial_state
     guesses = []
     
-    # Create progress bar for moves if requested
     turn_range = range(max_turns)
     if show_progress and TQDM_AVAILABLE:
         turn_range = tqdm(turn_range, desc="Moves", leave=False, unit="move")
@@ -567,60 +598,24 @@ def solve_quordle_mcts(words, valid_words, iterations=1, C=0.5, A_max=200, max_t
     for turn in turn_range:
         if all(current_state.solved):
             break
-        
-        # Update progress bar description with current state
-        if show_progress and TQDM_AVAILABLE:
-            solved_count = sum(current_state.solved)
-            candidate_sizes = [len(cs) for cs in current_state.candidate_sets]
-            turn_range.set_postfix({
-                'solved': f"{solved_count}/4",
-                'candidates': str(candidate_sizes)
-            })
-        
         # Run MCTS to select best action
         best_action = quordle_mcts(
-            current_state, words, valid_words, 
-            iterations=iterations, C=C, A_max=A_max, 
-            max_turns=max_turns, prioritize_success=prioritize_success,
-            show_progress=show_progress
+            current_state, words, valid_words,
+            iterations=iterations, C=C, A_max=A_max, max_turns=max_turns,
+            prioritize_success=prioritize_success, reward_mode=reward_mode,
+            rollout_depth_limit=rollout_depth_limit, show_progress=show_progress
         )
-        
         guesses.append(best_action)
-        
-        # Apply the action
         current_state = expand_state(current_state, best_action, words)
-    
     solved_count = sum(current_state.solved)
     return solved_count, len(guesses), guesses
 
-
-def load_puzzles(filename, num_puzzles=None):
-    """Load puzzles from CSV file."""
-    puzzles = []
-    try:
-        with open(filename, 'r', encoding='utf-8') as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                words = [
-                    row['Word 1'].upper(),
-                    row['Word 2'].upper(),
-                    row['Word 3'].upper(),
-                    row['Word 4'].upper()
-                ]
-                puzzles.append(words)
-                if num_puzzles and len(puzzles) >= num_puzzles:
-                    break
-    except FileNotFoundError:
-        print(f"Warning: Could not find {filename}")
-    return puzzles
-
-
-def evaluate_mcts(test_words_list, valid_words, iterations=1, C=0.5, A_max=200, 
-                  max_turns=9, prioritize_success=False, num_games=10, mcts_name="MCTS"):
+def evaluate_mcts(test_words_list, valid_words, iterations=1, C=0.5, A_max=200,
+                  max_turns=9, prioritize_success=False, reward_mode="win",
+                  rollout_depth_limit=None, num_games=10, mcts_name="MCTS"):
     """
     Evaluate MCTS on multiple test games.
-    
-    Returns: dictionary with solve_rate, avg_guesses, solved_counts, per_puzzle_results, timing, etc.
+    Returns a results dict similar to your original format.
     """
     results = {
         'mcts_name': mcts_name,
@@ -635,21 +630,21 @@ def evaluate_mcts(test_words_list, valid_words, iterations=1, C=0.5, A_max=200,
     }
     
     num_games_to_run = min(num_games, len(test_words_list))
-    game_iter = tqdm(range(num_games_to_run), desc=f"Evaluating {mcts_name}", unit="game")
+    game_iter = range(num_games_to_run)
+    if TQDM_AVAILABLE:
+        game_iter = tqdm(game_iter, desc=f"Evaluating {mcts_name}", unit="game")
     
     for i in game_iter:
         words = test_words_list[i]
-        
-        # Time the MCTS execution
         start_time = time.time()
         solved, num_guesses, guesses = solve_quordle_mcts(
             words, valid_words, iterations=iterations, C=C, A_max=A_max,
             max_turns=max_turns, prioritize_success=prioritize_success,
-            show_progress=True  # Enable progress bars for moves and iterations
+            reward_mode=reward_mode, rollout_depth_limit=rollout_depth_limit,
+            show_progress=False
         )
         elapsed_time = time.time() - start_time
         
-        # Store per-puzzle result
         puzzle_result = {
             'puzzle_id': i,
             'words': words,
@@ -667,38 +662,31 @@ def evaluate_mcts(test_words_list, valid_words, iterations=1, C=0.5, A_max=200,
         results['guess_counts'].append(num_guesses)
         results['times'].append(elapsed_time)
         results['solved_counts'][solved] += 1
-        
         if solved == 4:
             results['games_solved'] += 1
         
-        # Update progress bar
         if TQDM_AVAILABLE:
             game_iter.set_postfix({
                 'solved': f"{results['games_solved']}/{results['total_games']}",
                 'avg_guesses': f"{results['total_guesses']/results['total_games']:.1f}",
-                'avg_time': f"{results['total_time']/results['total_games']:.2f}s",
-                'last_time': f"{elapsed_time:.1f}s"
+                'avg_time': f"{results['total_time']/results['total_games']:.2f}s"
             })
     
     results['avg_guesses'] = results['total_guesses'] / results['total_games'] if results['total_games'] > 0 else 0
     results['solve_rate'] = results['games_solved'] / results['total_games'] if results['total_games'] > 0 else 0
     results['avg_time'] = results['total_time'] / results['total_games'] if results['total_games'] > 0 else 0
     results['median_time'] = sorted(results['times'])[len(results['times']) // 2] if results['times'] else 0
-    
     return results
-
 
 def save_results_to_file(all_results, output_file='quordle_mcts.txt'):
     """
     Save detailed MCTS evaluation results to a text file.
-    Similar format to quordle_baseline.txt
     """
     with open(output_file, 'w', encoding='utf-8') as f:
         f.write("=" * 80 + "\n")
         f.write("QUORDLE MCTS EVALUATION RESULTS\n")
         f.write("=" * 80 + "\n\n")
         
-        # Summary statistics for all MCTS configurations
         f.write("SUMMARY STATISTICS\n")
         f.write("-" * 80 + "\n")
         f.write(f"{'MCTS Configuration':<40} {'Solve Rate':<15} {'Avg Guesses':<15} {'Avg Time (s)':<15}\n")
@@ -713,7 +701,6 @@ def save_results_to_file(all_results, output_file='quordle_mcts.txt'):
         
         f.write("\n\n")
         
-        # Detailed results for each MCTS configuration
         for result in all_results:
             f.write("=" * 80 + "\n")
             f.write(f"MCTS CONFIGURATION: {result['mcts_name']}\n")
@@ -734,7 +721,6 @@ def save_results_to_file(all_results, output_file='quordle_mcts.txt'):
                 f.write(f"  {solved_count}/4 words solved: {count} games ({count/result['total_games']:.1%})\n")
             f.write("\n")
             
-            # Success and failure analysis
             successes = [p for p in result['per_puzzle_results'] if p['success']]
             failures = [p for p in result['per_puzzle_results'] if not p['success']]
             
@@ -748,18 +734,17 @@ def save_results_to_file(all_results, output_file='quordle_mcts.txt'):
             f.write(f"\nFailed Puzzles: {len(failures)}\n")
             if failures:
                 f.write("  Failed puzzles:\n")
-                for p in failures[:20]:  # Show more failures for analysis
+                for p in failures[:20]:
                     f.write(f"    Puzzle {p['puzzle_id']}: {', '.join(p['words'])} - {p['solved']}/4 solved in {p['num_guesses']} guesses\n")
                     f.write(f"      Guesses: {' -> '.join(p['guesses'])}\n")
             
             f.write("\n\n")
         
-        # Cross-configuration comparison: which puzzles are hard?
+        # Difficulty analysis
         f.write("=" * 80 + "\n")
         f.write("PUZZLE DIFFICULTY ANALYSIS\n")
         f.write("=" * 80 + "\n\n")
         
-        # Find puzzles that all configurations failed on
         puzzle_success_map = defaultdict(list)
         for result in all_results:
             for p in result['per_puzzle_results']:
@@ -797,18 +782,16 @@ def save_results_to_file(all_results, output_file='quordle_mcts.txt'):
         f.write("END OF REPORT\n")
         f.write("=" * 80 + "\n")
 
+# ----- Main: example usage -----
 
 if __name__ == '__main__':
-    # Load data
     print("Loading data...")
     valid_words = load_valid_words('all_valid_words.txt')
     print(f"Loaded {len(valid_words)} valid words")
     
-    # Load training puzzles (for reference, though we don't "train" in traditional sense)
     train_puzzles = load_puzzles('data/quordle_train.csv')
     print(f"Loaded {len(train_puzzles)} training puzzles")
     
-    # Load test puzzles
     test_puzzles = load_puzzles('data/quordle_test.csv')
     print(f"Loaded {len(test_puzzles)} test puzzles")
     
@@ -816,49 +799,47 @@ if __name__ == '__main__':
         print("No test puzzles found. Creating sample test...")
         test_puzzles = [['APPLE', 'HOUSE', 'QUART', 'BEACH']]
     
-    # MCTS parameters
-    iterations = 50  # Simulations per node
-    C = 0.5  # Exploration parameter
-    A_max = 200  # Maximum actions per node
+    # Recommended experiment params
+    iterations = 25 # increase to improve
+    C = 0.5
+    A_max = 120
     max_turns = 9
+    rollout_depth_limit = 7  # avoid extremely long playouts
+    num_games = 50
     
-    # Evaluate MCTS configurations
     all_results = []
     
     print("\n" + "="*60)
-    print("Evaluating MCTS: Without Prioritize Success")
+    print("Evaluating MCTS: Win-focused rollouts (recommended)")
     print("="*60)
     results1 = evaluate_mcts(
         test_puzzles, valid_words,
         iterations=iterations, C=C, A_max=A_max, max_turns=max_turns,
-        prioritize_success=False, num_games=10,
-        mcts_name="MCTS (Without Prioritize Success)"
+        prioritize_success=False, reward_mode="win",
+        rollout_depth_limit=rollout_depth_limit, num_games=num_games,
+        mcts_name="MCTS (Win-focused)"
     )
     print(f"Solve rate: {results1['solve_rate']:.2%}")
     print(f"Average guesses: {results1['avg_guesses']:.2f}")
     print(f"Average time: {results1['avg_time']:.3f}s")
-    print(f"Solved distribution: {dict(results1['solved_counts'])}")
     all_results.append(results1)
     
     print("\n" + "="*60)
-    print("Evaluating MCTS: Prioritize Success")
+    print("Evaluating MCTS: Dense reward / prioritize success")
     print("="*60)
     results2 = evaluate_mcts(
         test_puzzles, valid_words,
         iterations=iterations, C=C, A_max=A_max, max_turns=max_turns,
-        prioritize_success=True, num_games=10,
-        mcts_name="MCTS (Prioritize Success)"
+        prioritize_success=True, reward_mode="dense",
+        rollout_depth_limit=rollout_depth_limit, num_games=num_games,
+        mcts_name="MCTS (Dense / Prioritize Success)"
     )
     print(f"Solve rate: {results2['solve_rate']:.2%}")
     print(f"Average guesses: {results2['avg_guesses']:.2f}")
     print(f"Average time: {results2['avg_time']:.3f}s")
-    print(f"Solved distribution: {dict(results2['solved_counts'])}")
     all_results.append(results2)
     
-    # Save results to file
-    print("\n" + "="*60)
-    print("Saving results to file...")
-    print("="*60)
+    print("\nSaving results to file...")
     save_results_to_file(all_results, 'quordle_mcts.txt')
     print("Results saved to quordle_mcts.txt")
-    print("\nEvaluation complete!")
+    print("Evaluation complete!")
